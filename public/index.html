@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CET Campus Guide & Interactive Map</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+  <!-- Auth View -->
+  <div id="authView" class="auth-view">
+    <div class="auth-art">
+      <div class="brand-lockup">
+        <img src="assets/logo.jpeg" alt="CET Logo">
+        <span>CET Guide</span>
+      </div>
+      <div>
+        <h1>CET Campus Guide</h1>
+        <p class="hero-copy">Access official study resources, view the campus map, check department HODs, and connect with other freshers in the College of Engineering Trivandrum.</p>
+      </div>
+      <div>
+        <p class="hint">College of Engineering Trivandrum, Sreekaryam</p>
+      </div>
+    </div>
+    
+    <div class="auth-panel">
+      <form id="authForm" class="auth-card">
+        <h2 id="authTitle">Log in to continue</h2>
+        <p id="authSubtitle">Use your CET guide account to open the home page.</p>
+        
+        <div class="segmented">
+          <button type="button" class="active" data-auth-mode="login">Log In</button>
+          <button type="button" data-auth-mode="signup">Sign Up</button>
+        </div>
+        
+        <div id="nameField" class="hidden">
+          <label>Full Name
+            <input id="nameInput" type="text" placeholder="Ananya Nair">
+          </label>
+        </div>
+        
+        <div>
+          <label>Email Address
+            <input id="emailInput" type="email" placeholder="you@example.com" required>
+          </label>
+        </div>
+        
+        <div>
+          <label>Password
+            <input id="passwordInput" type="password" placeholder="••••••••" required>
+          </label>
+        </div>
+        
+        <div id="roleField" class="hidden">
+          <label>Role
+            <select id="roleInput">
+              <option value="student">Student</option>
+              <option value="admin">Administrator</option>
+            </select>
+          </label>
+        </div>
+        
+        <div id="adminCodeField" class="hidden">
+          <label>Admin Access Code
+            <input id="adminCodeInput" type="password" placeholder="Enter admin code (admin123)">
+          </label>
+        </div>
+        
+        <div id="authStatus" class="status"></div>
+        
+        <button type="submit" id="authSubmit" class="primary">Log in</button>
+        <button type="button" id="demoBtn" class="secondary">Try Student Demo</button>
+      </form>
+    </div>
+  </div>
+  <!-- App View -->
+  <div id="appView" class="app-view hidden">
+    <aside class="sidebar">
+      <div class="brand-lockup compact">
+        <img src="assets/logo.jpeg" alt="CET Logo">
+        <span>CET Guide</span>
+      </div>
+      
+      <nav id="nav">
+        <button class="active" data-section="overview">Overview</button>
+        <button data-section="academics">Academics</button>
+        <button data-section="campus">Campus Map</button>
+        <button data-section="community">Community</button>
+        <button data-section="life">Student Life</button>
+        <button data-section="admin">Admin Panel</button>
+      </nav>
+      
+      <div class="user-box">
+        <strong id="userName">Student</strong>
+        <span id="userMeta">student | student@cet.edu</span>
+        <button id="logoutBtn" class="ghost">Log Out</button>
+      </div>
+    </aside>
+    
+    <main class="content">
+      <header class="topbar">
+        <h1 id="pageTitle">Overview</h1>
+        <div class="top-actions">
+          <input id="globalSearch" type="search" placeholder="Search guide...">
+        </div>
+      </header>
+      
+      <!-- Global Search Results -->
+      <div id="searchResults" class="results hidden"></div>
+      
+      <!-- Sections -->
+      <!-- Overview Section -->
+      <section id="overview" class="section active">
+        <div class="home-hero">
+          <div>
+            <h2 id="welcomeLine">Welcome, Student.</h2>
+            <p>Everything you need for your transition into College of Engineering Trivandrum, organized in one place.</p>
+          </div>
+        </div>
+        
+        <div class="panel" style="margin-bottom: 14px;">
+          <h3 class="eyebrow">Your Checklist</h3>
+          <div id="checklist" class="chips"></div>
+        </div>
+        
+        <div id="featureGrid" class="grid"></div>
+      </section>
+      
+      <!-- Academics Section -->
+      <section id="academics" class="section">
+        <div class="section-head">
+          <div>
+            <h2>Academic Resources</h2>
+            <p>Access notes, subjects, and study materials for your semester.</p>
+          </div>
+        </div>
+        
+        <div class="toolbar">
+          <select id="semesterSelect"></select>
+          <a id="driveLink" href="#" target="_blank" class="link-button primary">Open Study Folder</a>
+        </div>
+        
+        <div id="semesterCards" class="grid"></div>
+      </section>
+      
+      <!-- Campus Map Section -->
+      <section id="campus" class="section">
+        <div class="campus-layout">
+          <div class="map-list">
+            <input id="locationSearch" type="search" placeholder="Search campus places...">
+            <select id="categoryFilter">
+              <option value="All">All Categories</option>
+            </select>
+            <div id="locationList" class="stack"></div>
+          </div>
+          
+          <div class="map-shell">
+            <div class="route-bar">
+              <select id="routeFrom"></select>
+              <select id="routeTo"></select>
+              <button id="routeBtn" class="primary">Draw Route</button>
+              <button id="fitBtn" class="ghost">Fit Map</button>
+            </div>
+            
+            <div id="map" class="map"></div>
+            <div id="routeSummary" class="map-summary">Select start and destination points to get walking directions.</div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Community Section -->
+      <section id="community" class="section">
+        <div class="section-head">
+          <div>
+            <h2>Clubs & Culture</h2>
+            <p>Explore technical groups, arts, and college community boards.</p>
+          </div>
+        </div>
+        
+        <div class="grid two" style="margin-bottom: 12px;">
+          <div class="panel">
+            <h3>Student Clubs</h3>
+            <p id="clubsText"></p>
+            <a id="whatsappLink" href="#" target="_blank" class="link-button primary">Join Fresher WhatsApp Group</a>
+          </div>
+          
+          <div class="panel">
+            <h3>Upcoming Events</h3>
+            <ul id="eventsList"></ul>
+          </div>
+        </div>
+        
+        <div class="panel">
+          <h3>Advice from Seniors</h3>
+          <ul id="adviceList"></ul>
+        </div>
+      </section>
+      
+      <!-- Student Life Section -->
+      <section id="life" class="section">
+        <div class="section-head">
+          <div>
+            <h2>Student Life & Facilities</h2>
+            <p>Important details about hostels, college transit, and emergency contacts.</p>
+          </div>
+        </div>
+        
+        <div class="grid" style="margin-bottom: 12px;">
+          <div class="panel">
+            <h3>Library Timing</h3>
+            <p id="libraryTiming"></p>
+            <p id="libraryNotes" class="item-meta"></p>
+          </div>
+          
+          <div class="panel">
+            <h3>Hostels</h3>
+            <p id="hostelText"></p>
+          </div>
+          
+          <div class="panel">
+            <h3>Transit</h3>
+            <p id="transportText"></p>
+          </div>
+        </div>
+        
+        <div class="panel">
+          <h3>Official Contacts</h3>
+          <p id="contactsText"></p>
+        </div>
+      </section>
+      
+      <!-- Admin Panel Section -->
+      <section id="admin" class="section">
+        <div id="adminLocked" class="panel locked">
+          <p>Admin access required. Please sign in with an administrator account to edit details.</p>
+        </div>
+        
+        <div id="adminTools" class="hidden">
+          <div class="section-head">
+            <div>
+              <h2>Administrator Panel</h2>
+              <p>Manage campus guide contents and map locations directly.</p>
+            </div>
+            <div id="adminStatus" class="status"></div>
+          </div>
+          
+          <div class="grid two">
+            <!-- Guide Info Editor -->
+            <div class="panel">
+              <h3>Edit Guide Information</h3>
+              <div class="field">
+                <label>Library Timing
+                  <textarea id="editLibraryTiming"></textarea>
+                </label>
+              </div>
+              <div class="field">
+                <label>Library Notes
+                  <textarea id="editLibraryNotes"></textarea>
+                </label>
+              </div>
+              <div class="field">
+                <label>Faculty Contacts
+                  <textarea id="editFaculty"></textarea>
+                </label>
+              </div>
+              <div class="field">
+                <label>Clubs & Cultural Details
+                  <textarea id="editClubs"></textarea>
+                </label>
+              </div>
+              <button id="saveGuideBtn" class="primary">Save Guide Info</button>
+            </div>
+            
+            <!-- Location Editor -->
+            <div class="panel">
+              <h3>Edit Map Locations</h3>
+              <div class="field">
+                <label>Location Name
+                  <input id="editLocationName">
+                </label>
+              </div>
+              <div class="field">
+                <label>Category
+                  <input id="editLocationCategory">
+                </label>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label>Latitude
+                    <input id="editLocationLat" type="number" step="any">
+                  </label>
+                </div>
+                <div class="field">
+                  <label>Longitude
+                    <input id="editLocationLng" type="number" step="any">
+                  </label>
+                </div>
+              </div>
+              <div class="field">
+                <label>Description Note
+                  <textarea id="editLocationNote"></textarea>
+                </label>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button id="saveLocationBtn" class="primary">Save Location</button>
+                <button id="newLocationBtn" class="ghost">Add New</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="api-client.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

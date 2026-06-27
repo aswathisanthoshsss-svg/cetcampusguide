@@ -1,0 +1,18 @@
+[
+  {
+    "id": "1cf510f3-0f59-40d6-9393-074281380b60",
+    "name": "Aswathi",
+    "email": "admin@cet.edu",
+    "role": "admin",
+    "passwordHash": "a6a36f5a7ee00346ff15ec0858451024:f0f7c2f49f5b075f017675c42c7cd3a5cfade135ae80edc9a9217603462ee683",
+    "createdAt": 1782539934721
+  },
+  {
+    "id": "21f8a265-4c6a-49b8-9f64-4534d69c183a",
+    "name": "Aswathi",
+    "email": "aswathisanthoshsss@gmail.com",
+    "role": "student",
+    "passwordHash": "c6599d9d3843796c5fd81d1c095bd2f1:33fa9f5819cb67bf0b848999b3a7544bdc548ba3fe1a5394b2ec6be8a99693cc",
+    "createdAt": 1782540413659
+  }
+]
